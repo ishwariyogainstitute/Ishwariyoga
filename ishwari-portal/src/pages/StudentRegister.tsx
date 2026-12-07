@@ -243,11 +243,14 @@ export default function StudentRegister() {
             </div>
             <div className="terms-box">
               <ul style={{ margin: 0, paddingLeft: 16 }}>
-                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Conscious Living.</li>
+                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Yoga.</li>
                 <li>Admission is confirmed only on completion of registration and payment of applicable fees.</li>
                 <li>Course fees, once paid, are non-refundable and non-transferable except as approved by the Institute.</li>
                 <li>Completion of the course does not guarantee passing YCB examinations — results are awarded solely by the certifying authority.</li>
                 <li>The Institute follows a strict policy against malpractice during examinations.</li>
+                <li>In the event of an unsuccessful examination attempt, the Institute will provide academic guidance and support for re-examination. However, the candidate shall bear the applicable re-examination fees prescribed by the examination authority.</li>
+<li>	I agree to abide by the rules, regulations, and code of conduct of ISHWARI Institute of Conscious Living throughout the duration of the course.</li>
+
               </ul>
             </div>
             <div className="agree-row">
