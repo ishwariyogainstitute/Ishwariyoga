@@ -19,7 +19,7 @@ export default function Landing() {
       <div className="wrap">
         <div className="hero">
           <div>
-            <div className="eyebrow">ISHWARI — THE INSTITUTE FOR CONSCIOUS LIVING</div>
+            <div className="eyebrow">ISHWARI — THE YOGA INSTITUTE FOR LIVING</div>
             <h1>Learn with intention. Grow with awareness.</h1>
             <p className="lede">
               A calm, secure course portal to discover upcoming programmes, register as a student, track enrollment,
@@ -92,7 +92,7 @@ export default function Landing() {
         <div className="footer-tagline">Awakening Consciousness. Transforming Lives.</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 8 }}>
           <span className="footer-note" style={{ padding: 0 }}>
-            ISHWARI — The Institute for Conscious Living, under
+            ISHWARI — THE YOGA INSTITUTE FOR LIVING, under
           </span>
           <img src={BP_LOGO_SRC} alt="Breathing Point Integrative Therapy" style={{ height: 18, width: 'auto' }} />
         </div>
