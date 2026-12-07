@@ -17,7 +17,7 @@ export default function TopBar({ showLogout = false }: { showLogout?: boolean })
     <div className="topbar">
       <div className="topbar-inner">
         <div className="brand" onClick={handleLogoClick} style={{ cursor: 'pointer' }}>
-          <img src={ishwariLogo} alt="ISHWARI — The Institute for Conscious Living" />
+          <img src={ishwariLogo} alt="ISHWARI — THE YOGA INSTITUTE FOR LIVING" />
           <div className="brand-divider" />
           <div className="brand-sub">
             <div className="brand-sub-label">under</div>
