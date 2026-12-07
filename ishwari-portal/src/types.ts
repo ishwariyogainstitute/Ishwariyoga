@@ -31,6 +31,10 @@ export interface Student {
   purpose: string;
   agreedAt: string;
   registeredAt: string;
+  /** Firebase Storage path of the profile photo (older students may not have one). */
+  photoPath?: string;
+  /** Firebase Storage path of the Aadhaar card copy. Never a public URL. */
+  aadhaarPath?: string;
 }
 
 export interface Enrollment {
