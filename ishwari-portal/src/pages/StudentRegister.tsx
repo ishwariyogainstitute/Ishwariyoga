@@ -195,7 +195,7 @@ export default function StudentRegister() {
             </div>
             <div className="terms-box">
               <ul style={{ margin: 0, paddingLeft: 16 }}>
-                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Conscious Living.</li>
+                <li>The course curriculum is taught by the faculty of ISHWARI — THE YOGA INSTITUTE FOR LIVING.</li>
                 <li>Admission is confirmed only on completion of registration and payment of applicable fees.</li>
                 <li>Course fees, once paid, are non-refundable and non-transferable except as approved by the Institute.</li>
                 <li>Completion of the course does not guarantee passing YCB examinations — results are awarded solely by the certifying authority.</li>
@@ -205,7 +205,7 @@ export default function StudentRegister() {
             <div className="agree-row">
               <input type="checkbox" id="rAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <label htmlFor="rAgree">
-                I have read, understood, and agree to the above terms and conditions of ISHWARI — The Institute for Conscious Living.
+                I have read, understood, and agree to the above terms and conditions of ISHWARI — THE YOGA INSTITUTE FOR LIVING.
               </label>
             </div>
           </fieldset>
