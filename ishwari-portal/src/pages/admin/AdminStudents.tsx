@@ -3,8 +3,6 @@ import { SectionLabel, Empty, Modal } from '../../components/Common';
 import { usePortal } from '../../lib/PortalContext';
 import { fmtDate } from '../../lib/utils';
 import { confirmResetStudentPassword } from '../../lib/actions';
-import { getStudentFileUrl } from '../../lib/uploads';
-import Avatar from '../../components/Avatar';
 import type { Student } from '../../types';
 
 export default function AdminStudents() {
@@ -14,19 +12,6 @@ export default function AdminStudents() {
   const [resetting, setResetting] = useState<Student | null>(null);
 
   const sorted = [...data.students].sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
-
-  // Aadhaar copies are never stored as public links. The admin opens one on demand,
-  // which asks Firebase Storage for a link (and Storage rules decide who may).
-  async function openAadhaar(s: Student) {
-    if (!s.aadhaarPath) return;
-    try {
-      const url = await getStudentFileUrl(s.aadhaarPath);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      console.error('Could not open Aadhaar copy', e);
-      portal.flash('err', 'Could not open the Aadhaar copy. Check the Storage security rules allow administrators to read it.');
-    }
-  }
 
   async function doReset(s: Student) {
     const err = await confirmResetStudentPassword(portal, s.email);
@@ -61,13 +46,8 @@ export default function AdminStudents() {
 
       {viewing && (
         <Modal onClose={() => setViewing(null)}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Avatar name={viewing.name} photoPath={viewing.photoPath} size={72} />
-            <div>
-              <h2 style={{ fontSize: 19 }}>{viewing.name}</h2>
-              <div className="sub" style={{ marginTop: 2 }}>{viewing.id} · Full registration details</div>
-            </div>
-          </div>
+          <h2 style={{ fontSize: 19 }}>{viewing.name}</h2>
+          <div className="sub" style={{ marginTop: 2 }}>{viewing.id} · Full registration details</div>
           <div className="profile-grid">
             <div><label>Date of birth</label><div>{fmtDate(viewing.dob)}</div></div>
             <div><label>Age</label><div>{viewing.age ?? '—'}</div></div>
@@ -76,14 +56,6 @@ export default function AdminStudents() {
             <div><label>Mobile</label><div>{viewing.mobile || '—'}</div></div>
             <div><label>Email</label><div>{viewing.email}</div></div>
             <div style={{ gridColumn: '1/-1' }}><label>Address</label><div>{viewing.address || '—'}</div></div>
-            <div style={{ gridColumn: '1/-1' }}>
-              <label>Aadhaar card</label>
-              {viewing.aadhaarPath ? (
-                <button className="btn small secondary" onClick={() => openAadhaar(viewing)}>View Aadhaar copy</button>
-              ) : (
-                <div>Not uploaded (registered before this was required)</div>
-              )}
-            </div>
             <div><label>Education</label><div>{viewing.education || '—'}</div></div>
             <div><label>Preferred exam language</label><div>{viewing.examLanguage || '—'}</div></div>
             <div style={{ gridColumn: '1/-1' }}>

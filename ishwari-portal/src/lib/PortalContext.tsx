@@ -16,7 +16,6 @@ import {
 import { auth, db, FS_COLLECTION } from './firebase';
 import type { PortalData, Student, FlashMessage } from '../types';
 import { emptyPortalData } from '../types';
-import { uploadStudentFile, validatePhoto } from './uploads';
 
 type Role = 'admin' | 'student' | null;
 
@@ -32,13 +31,7 @@ interface PortalContextValue {
   setCollection: <K extends keyof PortalData>(key: K, value: PortalData[K]) => Promise<void>;
   loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginStudent: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  registerStudent: (
-    student: Omit<Student, 'id' | 'uid' | 'photoPath' | 'aadhaarPath'>,
-    password: string,
-    files: { photo: File; aadhaar: File }
-  ) => Promise<{ ok: boolean; error?: string; student?: Student }>;
-  /** Lets a logged-in student add or replace their own profile picture. */
-  updateMyPhoto: (file: File) => Promise<{ ok: boolean; error?: string }>;
+  registerStudent: (student: Omit<Student, 'id' | 'uid'>, password: string) => Promise<{ ok: boolean; error?: string; student?: Student }>;
   resetPassword: (email: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
 }
@@ -55,8 +48,6 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState<FlashMessage>(null);
   const dataRef = useRef(data);
   dataRef.current = data;
-  const currentStudentRef = useRef<Student | null>(null);
-  currentStudentRef.current = currentStudent;
   const flashTimer = useRef<number | undefined>(undefined);
 
   const loadAll = useCallback(async () => {
@@ -207,11 +198,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   );
 
   const registerStudent = useCallback(
-    async (
-      partial: Omit<Student, 'id' | 'uid' | 'photoPath' | 'aadhaarPath'>,
-      password: string,
-      files: { photo: File; aadhaar: File }
-    ) => {
+    async (partial: Omit<Student, 'id' | 'uid'>, password: string) => {
       const email = partial.email.trim().toLowerCase();
       if (dataRef.current.students.some((s) => s.email === email)) {
         return { ok: false, error: 'An account with this email already exists — try logging in instead.' };
@@ -219,26 +206,11 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       try {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         const uid = credential.user.uid;
-        // Upload the photo and Aadhaar copy now that we're signed in. If either
-        // upload fails, remove the just-created login so the student can simply
-        // try registering again instead of being stuck with a half-made account.
-        let photoPath: string;
-        let aadhaarPath: string;
-        try {
-          photoPath = await uploadStudentFile(uid, 'photo', files.photo);
-          aadhaarPath = await uploadStudentFile(uid, 'aadhaar', files.aadhaar);
-        } catch (uploadErr) {
-          console.error('Registration upload failed', uploadErr);
-          try { await credential.user.delete(); } catch { /* best effort */ }
-          return { ok: false, error: 'Your photo / Aadhaar card could not be uploaded. Please check your connection and try again.' };
-        }
         const student: Student = {
           ...partial,
           email,
           id: 'STU' + String(dataRef.current.students.length + 1).padStart(4, '0'),
           uid,
-          photoPath,
-          aadhaarPath,
         };
         const updated = [...dataRef.current.students, student];
         await setCollection('students', updated);
@@ -254,27 +226,6 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             ? 'Password is too weak. Use at least 6 characters.'
             : 'Registration could not be completed. Please try again.';
         return { ok: false, error: msg };
-      }
-    },
-    [setCollection]
-  );
-
-  const updateMyPhoto = useCallback(
-    async (file: File) => {
-      const student = currentStudentRef.current;
-      if (!student) return { ok: false, error: 'Please log in again.' };
-      const problem = validatePhoto(file);
-      if (problem) return { ok: false, error: problem };
-      try {
-        const photoPath = await uploadStudentFile(student.uid, 'photo', file);
-        const updatedStudent: Student = { ...student, photoPath };
-        const updated = dataRef.current.students.map((s) => (s.id === student.id ? updatedStudent : s));
-        await setCollection('students', updated);
-        setCurrentStudent(updatedStudent);
-        return { ok: true };
-      } catch (e) {
-        console.error('Photo update failed', e);
-        return { ok: false, error: 'Could not upload your photo. Please try again.' };
       }
     },
     [setCollection]
@@ -315,7 +266,6 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     loginAdmin,
     loginStudent,
     registerStudent,
-    updateMyPhoto,
     resetPassword,
     logout,
   };

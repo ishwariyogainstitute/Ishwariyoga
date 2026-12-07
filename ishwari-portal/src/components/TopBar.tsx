@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import brandLogo from '../assets/ishwari-bp-logo.jpg';
+import ishwariLogo from '../assets/ishwari-logo.png';
 import { usePortal } from '../lib/PortalContext';
+
+const BP_LOGO_SRC = 'https://breathingpoint.in/assets/img/logo-horizontal.png';
 
 export default function TopBar({ showLogout = false }: { showLogout?: boolean }) {
   const navigate = useNavigate();
@@ -10,11 +12,12 @@ export default function TopBar({ showLogout = false }: { showLogout?: boolean })
     <div className="topbar">
       <div className="topbar-inner">
         <div className="brand" onClick={() => navigate('/')}>
-          <img
-            src={brandLogo}
-            alt="ISHWARI Yoga Institute | Breathing Point Integrative Therapy"
-            className="brand-logo"
-          />
+          <img src={ishwariLogo} alt="ISHWARI — The Institute for Conscious Living" />
+          <div className="brand-divider" />
+          <div className="brand-sub">
+            <div className="brand-sub-label">under</div>
+            <img src={BP_LOGO_SRC} alt="Breathing Point Integrative Therapy" className="bp-logo" />
+          </div>
         </div>
         <div className="topbar-actions">
           {!showLogout && (
@@ -39,4 +42,4 @@ export default function TopBar({ showLogout = false }: { showLogout?: boolean })
   );
 }
 
-export { brandLogo };
+export { BP_LOGO_SRC };

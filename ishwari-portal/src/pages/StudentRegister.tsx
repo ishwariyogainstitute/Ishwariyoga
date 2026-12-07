@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar';
 import { PortalFlash } from '../components/Common';
 import { usePortal } from '../lib/PortalContext';
 import { calcAge } from '../lib/utils';
 import { sendEmail } from '../lib/notifications';
-import { validatePhoto, validateAadhaar } from '../lib/uploads';
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
@@ -30,18 +29,6 @@ export default function StudentRegister() {
   const [purpose, setPurpose] = useState('');
   const [password, setPassword] = useState('');
   const [agree, setAgree] = useState(false);
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [aadhaar, setAadhaar] = useState<File | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  // Local preview of the chosen photo; revoked when replaced or on unmount.
-  useEffect(() => {
-    if (!photo) { setPhotoPreview(null); return; }
-    const url = URL.createObjectURL(photo);
-    setPhotoPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
 
   const age = calcAge(dob);
 
@@ -58,26 +45,17 @@ export default function StudentRegister() {
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
     if (priorYoga === 'yes' && !priorYogaDetail) { setError('Please specify your prior yoga knowledge/certification.'); return; }
     if (medical === 'yes' && !medicalDetail) { setError('Please specify the medical condition we should be aware of.'); return; }
-    if (!photo) { setError('Please upload your passport-size photo.'); return; }
-    if (!aadhaar) { setError('Please upload a copy of your Aadhaar card.'); return; }
-    const photoProblem = validatePhoto(photo);
-    if (photoProblem) { setError(photoProblem); return; }
-    const aadhaarProblem = validateAadhaar(aadhaar);
-    if (aadhaarProblem) { setError(aadhaarProblem); return; }
     if (!agree) { setError('Please agree to the terms and conditions to continue.'); return; }
 
     const now = new Date().toISOString();
-    setSubmitting(true);
     const outcome = await portal.registerStudent(
       {
         name, dob, age: calcAge(dob), gender, occupation, mobile, email, address, education,
         priorYoga, priorYogaDetail, examLanguage, medical, medicalDetail, purpose,
         agreedAt: now, registeredAt: now,
       },
-      password,
-      { photo, aadhaar }
+      password
     );
-    setSubmitting(false);
     if (!outcome.ok) { setError(outcome.error || 'Registration could not be completed.'); return; }
     navigate('/portal');
     portal.flash('ok', `Registration confirmed. Your Student ID is ${outcome.student!.id} — you're logged in and ready to enroll.`);
@@ -142,32 +120,6 @@ export default function StudentRegister() {
             <div className="field">
               <label>Address</label>
               <textarea rows={2} placeholder="Your address" value={address} onChange={(e) => setAddress(e.target.value)} />
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Photo &amp; Identity Proof</legend>
-            <div className="field">
-              <label>Profile picture (passport-size, clear face)</label>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setPhoto(e.target.files?.[0] || null)}
-              />
-              <div className="upload-hint">JPG, PNG or WebP, up to 3 MB. This will appear on your portal profile.</div>
-              {photoPreview && <img className="preview-img" src={photoPreview} alt="Your profile preview" />}
-            </div>
-            <div className="field">
-              <label>Aadhaar card (copy)</label>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
-                onChange={(e) => setAadhaar(e.target.files?.[0] || null)}
-              />
-              <div className="upload-hint">
-                JPG, PNG, WebP or PDF, up to 5 MB. Used only for identity verification by the Institute and visible only to the administrators.
-                {aadhaar && <> Selected: <strong>{aadhaar.name}</strong></>}
-              </div>
             </div>
           </fieldset>
 
@@ -243,14 +195,11 @@ export default function StudentRegister() {
             </div>
             <div className="terms-box">
               <ul style={{ margin: 0, paddingLeft: 16 }}>
-                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Yoga.</li>
+                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Conscious Living.</li>
                 <li>Admission is confirmed only on completion of registration and payment of applicable fees.</li>
                 <li>Course fees, once paid, are non-refundable and non-transferable except as approved by the Institute.</li>
                 <li>Completion of the course does not guarantee passing YCB examinations — results are awarded solely by the certifying authority.</li>
                 <li>The Institute follows a strict policy against malpractice during examinations.</li>
-                <li>In the event of an unsuccessful examination attempt, the Institute will provide academic guidance and support for re-examination. However, the candidate shall bear the applicable re-examination fees prescribed by the examination authority.</li>
-<li>	I agree to abide by the rules, regulations, and code of conduct of ISHWARI Institute of Conscious Living throughout the duration of the course.</li>
-
               </ul>
             </div>
             <div className="agree-row">
@@ -261,8 +210,8 @@ export default function StudentRegister() {
             </div>
           </fieldset>
 
-          <button className="btn gold" style={{ width: '100%' }} onClick={submit} disabled={submitting}>
-            {submitting ? 'Registering…' : 'Register'}
+          <button className="btn gold" style={{ width: '100%' }} onClick={submit}>
+            Register
           </button>
           <div style={{ marginTop: 14 }}>
             <button className="btn secondary small" onClick={() => navigate('/')}>
