@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import TopBar, { BP_LOGO_SRC } from '../components/TopBar';
+import TopBar, { brandLogo } from '../components/TopBar';
 import { SectionLabel, Empty } from '../components/Common';
 import { usePortal } from '../lib/PortalContext';
 import { courseStatus, fmtDate, fmtMoney, parseDate } from '../lib/utils';
@@ -90,11 +90,12 @@ export default function Landing() {
           </div>
         )}
         <div className="footer-tagline">Awakening Consciousness. Transforming Lives.</div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 8 }}>
-          <span className="footer-note" style={{ padding: 0 }}>
-            ISHWARI — The Institute for Conscious Living, under
-          </span>
-          <img src={BP_LOGO_SRC} alt="Breathing Point Integrative Therapy" style={{ height: 18, width: 'auto' }} />
+        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10 }}>
+          <img
+            src={brandLogo}
+            alt="ISHWARI Yoga Institute | Breathing Point Integrative Therapy"
+            style={{ height: 34, width: 'auto', maxWidth: '100%' }}
+          />
         </div>
         <div className="footer-note">breathingpoint.in</div>
       </div>

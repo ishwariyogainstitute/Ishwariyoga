@@ -3,8 +3,7 @@ import { usePortal } from '../../lib/PortalContext';
 import { fmtDate } from '../../lib/utils';
 import { courseById } from '../../lib/actions';
 import { useState } from 'react';
-import ishwariLogo from '../../assets/ishwari-logo.png';
-import { BP_LOGO_SRC } from '../../components/TopBar';
+import { brandLogo } from '../../components/TopBar';
 import type { Enrollment, Result } from '../../types';
 
 export default function StudentResults() {
@@ -86,11 +85,7 @@ export default function StudentResults() {
         <Modal onClose={() => setViewing(null)} maxWidth={640}>
           <div id="print-area" className="certificate">
             <div className="certificate-inner">
-              <img src={ishwariLogo} alt="ISHWARI" />
-              <div className="cert-eyebrow" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 2 }}>
-                <span>under</span>
-                <img src={BP_LOGO_SRC} alt="Breathing Point" style={{ height: 16, width: 'auto' }} />
-              </div>
+              <img src={brandLogo} alt="ISHWARI Yoga Institute | Breathing Point Integrative Therapy" style={{ height: 'auto', maxWidth: '100%', width: 360 }} />
               <div className="cert-eyebrow">ISHWARI — THE INSTITUTE FOR CONSCIOUS LIVING · CERTIFICATE OF COMPLETION</div>
               <div className="cert-rule" />
               <div className="cert-name">{currentStudent.name}</div>

@@ -3,6 +3,8 @@ import { SectionLabel, Empty, Modal } from '../../components/Common';
 import { usePortal } from '../../lib/PortalContext';
 import { fmtDate } from '../../lib/utils';
 import { confirmResetStudentPassword } from '../../lib/actions';
+import { getStudentFileUrl } from '../../lib/uploads';
+import Avatar from '../../components/Avatar';
 import type { Student } from '../../types';
 
 export default function AdminStudents() {
@@ -12,6 +14,19 @@ export default function AdminStudents() {
   const [resetting, setResetting] = useState<Student | null>(null);
 
   const sorted = [...data.students].sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
+
+  // Aadhaar copies are loaded only when an admin asks to see one, and are shown
+  // right here in the window (Firestore security rules decide who may read them).
+  const [aadhaarImage, setAadhaarImage] = useState<string | null>(null);
+  async function openAadhaar(s: Student) {
+    if (!s.aadhaarPath) return;
+    try {
+      setAadhaarImage(await getStudentFileUrl(s.aadhaarPath));
+    } catch (e) {
+      console.error('Could not open Aadhaar copy', e);
+      portal.flash('err', 'Could not open the Aadhaar copy. Check the Firestore security rules allow administrators to read it.');
+    }
+  }
 
   async function doReset(s: Student) {
     const err = await confirmResetStudentPassword(portal, s.email);
@@ -37,7 +52,7 @@ export default function AdminStudents() {
                 <td>{s.mobile || '—'}</td>
                 <td>{s.email}</td>
                 <td>{fmtDate(s.registeredAt.slice(0, 10))}</td>
-                <td><button className="btn small secondary" onClick={() => setViewing(s)}>View</button></td>
+                <td><button className="btn small secondary" onClick={() => { setAadhaarImage(null); setViewing(s); }}>View</button></td>
               </tr>
             ))}
           </tbody>
@@ -46,8 +61,13 @@ export default function AdminStudents() {
 
       {viewing && (
         <Modal onClose={() => setViewing(null)}>
-          <h2 style={{ fontSize: 19 }}>{viewing.name}</h2>
-          <div className="sub" style={{ marginTop: 2 }}>{viewing.id} · Full registration details</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Avatar name={viewing.name} photoPath={viewing.photoPath} size={72} />
+            <div>
+              <h2 style={{ fontSize: 19 }}>{viewing.name}</h2>
+              <div className="sub" style={{ marginTop: 2 }}>{viewing.id} · Full registration details</div>
+            </div>
+          </div>
           <div className="profile-grid">
             <div><label>Date of birth</label><div>{fmtDate(viewing.dob)}</div></div>
             <div><label>Age</label><div>{viewing.age ?? '—'}</div></div>
@@ -56,6 +76,21 @@ export default function AdminStudents() {
             <div><label>Mobile</label><div>{viewing.mobile || '—'}</div></div>
             <div><label>Email</label><div>{viewing.email}</div></div>
             <div style={{ gridColumn: '1/-1' }}><label>Address</label><div>{viewing.address || '—'}</div></div>
+            <div style={{ gridColumn: '1/-1' }}>
+              <label>Aadhaar card</label>
+              {viewing.aadhaarPath ? (
+                <>
+                  <button className="btn small secondary" onClick={() => (aadhaarImage ? setAadhaarImage(null) : openAadhaar(viewing))}>
+                    {aadhaarImage ? 'Hide Aadhaar copy' : 'View Aadhaar copy'}
+                  </button>
+                  {aadhaarImage && (
+                    <img src={aadhaarImage} alt="Aadhaar card" style={{ display: 'block', marginTop: 10, maxWidth: '100%', border: '1px solid var(--line)', borderRadius: 6 }} />
+                  )}
+                </>
+              ) : (
+                <div>Not uploaded (registered before this was required)</div>
+              )}
+            </div>
             <div><label>Education</label><div>{viewing.education || '—'}</div></div>
             <div><label>Preferred exam language</label><div>{viewing.examLanguage || '—'}</div></div>
             <div style={{ gridColumn: '1/-1' }}>
