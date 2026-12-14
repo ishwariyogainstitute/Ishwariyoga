@@ -20,7 +20,8 @@ export default function AdminResults() {
   const [rowInputs, setRowInputs] = useState<Record<string, RowInput>>({});
   const [rowLevel, setRowLevel] = useState<Record<string, string>>({});
 
-  const activeId = selectedId || (eligible[0] && eligible[0].id) || null;
+  // No course is pre-selected: the administrator chooses one.
+  const activeId = selectedId || null;
   const roster = activeId ? data.enrollments.filter((e) => e.courseId === activeId) : [];
 
   function levelFor(enrollmentId: string) {
@@ -134,15 +135,12 @@ export default function AdminResults() {
               setBulkSummary(null);
             }}
           >
-            {eligible.length === 0 ? (
-              <option value="">No started courses yet</option>
-            ) : (
-              eligible.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))
-            )}
+            <option value="">{eligible.length === 0 ? 'No started courses yet' : 'Select a course…'}</option>
+            {eligible.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>

@@ -34,6 +34,7 @@ export default function StudentRegister() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [aadhaar, setAadhaar] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [attempted, setAttempted] = useState(false);
 
   // Local preview of the chosen photo; revoked when replaced or on unmount.
   useEffect(() => {
@@ -45,26 +46,41 @@ export default function StudentRegister() {
 
   const age = calcAge(dob);
 
+  /** Everything still empty or invalid. Recomputed on every render so the
+   *  highlights clear as soon as the student fixes a field. */
+  const missing: { key: string; label: string }[] = [];
+  const add = (bad: boolean, key: string, label: string) => { if (bad) missing.push({ key, label }); };
+  add(!name.trim(), 'name', 'Full Name');
+  add(!dob, 'dob', 'Date of Birth');
+  add(!gender, 'gender', 'Gender');
+  add(!occupation.trim(), 'occupation', 'Occupation');
+  add(!mobile.trim(), 'mobile', 'Mobile Number');
+  add(!email.trim() || !EMAIL_RE.test(email.trim()), 'email', 'Email Address (valid email)');
+  add(!address.trim(), 'address', 'Address');
+  add(!photo, 'photo', 'Profile picture');
+  add(!aadhaar, 'aadhaar', 'Aadhaar card copy');
+  add(!education.trim(), 'education', 'Education');
+  add(priorYoga === 'yes' && !priorYogaDetail.trim(), 'priorYogaDetail', 'Prior yoga details');
+  add(!examLanguage, 'examLanguage', 'Examination language');
+  add(medical === 'yes' && !medicalDetail.trim(), 'medicalDetail', 'Medical details');
+  add(!purpose.trim(), 'purpose', 'Statement of Purpose');
+  add(password.length < 6, 'password', 'Password (at least 6 characters)');
+  add(!agree, 'agree', 'Agreement to the terms and conditions');
+  const cls = (k: string) => 'field' + (attempted && missing.some((x) => x.key === k) ? ' invalid' : '');
+
   async function submit() {
     setError(null);
-    if (
-      !name || !dob || !gender || !occupation || !mobile || !email || !address ||
-      !education || !examLanguage || !purpose || !password
-    ) {
-      setError('Please complete all fields before submitting.');
+    setAttempted(true);
+    if (missing.length > 0) {
+      setError('Please complete the highlighted fields before registering: ' + missing.map((x) => x.label).join(', ') + '.');
+      document.getElementById('f-' + missing[0].key)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (!EMAIL_RE.test(email)) { setError('Enter a valid email address.'); return; }
-    if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
-    if (priorYoga === 'yes' && !priorYogaDetail) { setError('Please specify your prior yoga knowledge/certification.'); return; }
-    if (medical === 'yes' && !medicalDetail) { setError('Please specify the medical condition we should be aware of.'); return; }
-    if (!photo) { setError('Please upload your passport-size photo.'); return; }
-    if (!aadhaar) { setError('Please upload a copy of your Aadhaar card.'); return; }
+    if (!photo || !aadhaar) return; // already covered by the missing-fields check
     const photoProblem = validatePhoto(photo);
     if (photoProblem) { setError(photoProblem); return; }
     const aadhaarProblem = validateAadhaar(aadhaar);
     if (aadhaarProblem) { setError(aadhaarProblem); return; }
-    if (!agree) { setError('Please agree to the terms and conditions to continue.'); return; }
 
     const now = new Date().toISOString();
     setSubmitting(true);
@@ -97,12 +113,12 @@ export default function StudentRegister() {
 
           <fieldset>
             <legend>Personal Information</legend>
-            <div className="field">
+            <div id="f-name" className={cls('name')}>
               <label>Full Name</label>
               <input placeholder="Your full name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="row3">
-              <div className="field">
+              <div id="f-dob" className={cls('dob')}>
                 <label>Date of Birth</label>
                 <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
               </div>
@@ -110,7 +126,7 @@ export default function StudentRegister() {
                 <label>Age</label>
                 <input placeholder="—" readOnly style={{ background: '#F7F5EE' }} value={age === null ? '' : age} />
               </div>
-              <div className="field">
+              <div id="f-gender" className={cls('gender')}>
                 <label>Gender</label>
                 <div className="radio-row">
                   {['Male', 'Female', 'Other'].map((g) => (
@@ -121,7 +137,7 @@ export default function StudentRegister() {
                 </div>
               </div>
             </div>
-            <div className="field">
+            <div id="f-occupation" className={cls('occupation')}>
               <label>Occupation</label>
               <input placeholder="Your occupation" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
             </div>
@@ -130,16 +146,16 @@ export default function StudentRegister() {
           <fieldset>
             <legend>Contact Details</legend>
             <div className="row2">
-              <div className="field">
+              <div id="f-mobile" className={cls('mobile')}>
                 <label>Mobile Number</label>
                 <input placeholder="Mobile number" value={mobile} onChange={(e) => setMobile(e.target.value)} />
               </div>
-              <div className="field">
+              <div id="f-email" className={cls('email')}>
                 <label>Email Address</label>
                 <input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
-            <div className="field">
+            <div id="f-address" className={cls('address')}>
               <label>Address</label>
               <textarea rows={2} placeholder="Your address" value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
@@ -147,7 +163,7 @@ export default function StudentRegister() {
 
           <fieldset>
             <legend>Photo &amp; Identity Proof</legend>
-            <div className="field">
+            <div id="f-photo" className={cls('photo')}>
               <label>Profile picture (passport-size, clear face)</label>
               <input
                 type="file"
@@ -157,7 +173,7 @@ export default function StudentRegister() {
               <div className="upload-hint">JPG, PNG or WebP image. It is resized automatically and will appear on your portal profile.</div>
               {photoPreview && <img className="preview-img" src={photoPreview} alt="Your profile preview" />}
             </div>
-            <div className="field">
+            <div id="f-aadhaar" className={cls('aadhaar')}>
               <label>Aadhaar card (copy)</label>
               <input
                 type="file"
@@ -173,7 +189,7 @@ export default function StudentRegister() {
 
           <fieldset>
             <legend>Education</legend>
-            <div className="field">
+            <div id="f-education" className={cls('education')}>
               <label>Highest qualification / education background</label>
               <input placeholder="e.g. B.A., B.Com, Graduate" value={education} onChange={(e) => setEducation(e.target.value)} />
             </div>
@@ -189,7 +205,7 @@ export default function StudentRegister() {
               </div>
             </div>
             {priorYoga === 'yes' && (
-              <div className="field">
+              <div id="f-priorYogaDetail" className={cls('priorYogaDetail')}>
                 <label>Please specify</label>
                 <input placeholder="e.g. 200hr YTT, 2019" value={priorYogaDetail} onChange={(e) => setPriorYogaDetail(e.target.value)} />
               </div>
@@ -198,7 +214,7 @@ export default function StudentRegister() {
 
           <fieldset>
             <legend>Examination Details</legend>
-            <div className="field">
+            <div id="f-examLanguage" className={cls('examLanguage')}>
               <label>Preferred Language for Examination</label>
               <div className="radio-row">
                 {['English', 'Hindi', 'Marathi'].map((lang) => (
@@ -220,7 +236,7 @@ export default function StudentRegister() {
               </div>
             </div>
             {medical === 'yes' && (
-              <div className="field">
+              <div id="f-medicalDetail" className={cls('medicalDetail')}>
                 <label>Please specify</label>
                 <input placeholder="e.g. knee injury, hypertension" value={medicalDetail} onChange={(e) => setMedicalDetail(e.target.value)} />
               </div>
@@ -229,31 +245,31 @@ export default function StudentRegister() {
 
           <fieldset>
             <legend>Statement of Purpose</legend>
-            <div className="field">
-              <label>Which courses are you interested in enrolling in, and what is your reason for choosing them?</label>
+            <div id="f-purpose" className={cls('purpose')}>
+              <label>Please visit our Programs page to explore the course details and let us know which courses you are interested in enrolling in future, along with your reasons for choosing them.</label>
               <textarea rows={3} placeholder="Tell us briefly" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
             </div>
           </fieldset>
 
           <fieldset>
             <legend>Account &amp; Declaration</legend>
-            <div className="field">
+            <div id="f-password" className={cls('password')}>
               <label>Set a password</label>
               <input type="password" placeholder="Choose a password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="terms-box">
               <ul style={{ margin: 0, paddingLeft: 16 }}>
-                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Yoga.</li>
+                <li>The course curriculum is taught by the faculty of ISHWARI — The Institute for Conscious Living.</li>
                 <li>Admission is confirmed only on completion of registration and payment of applicable fees.</li>
                 <li>Course fees, once paid, are non-refundable and non-transferable except as approved by the Institute.</li>
                 <li>Completion of the course does not guarantee passing YCB examinations — results are awarded solely by the certifying authority.</li>
                 <li>The Institute follows a strict policy against malpractice during examinations.</li>
               </ul>
             </div>
-            <div className="agree-row">
+            <div id="f-agree" className={'agree-row' + (cls('agree').includes('invalid') ? ' invalid' : '')}>
               <input type="checkbox" id="rAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <label htmlFor="rAgree">
-                I have read, understood, and agree to the above terms and conditions of ISHWARI — The Institute for Yoga.
+                I have read, understood, and agree to the above terms and conditions of ISHWARI — The Institute for Conscious Living.
               </label>
             </div>
           </fieldset>

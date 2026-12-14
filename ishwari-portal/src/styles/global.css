@@ -66,6 +66,7 @@ legend{font-family:var(--font-serif);font-size:17px;font-weight:600;color:var(--
 .badge.completed{background:#F0EEE4;color:var(--ink-soft);border-color:var(--line);}
 .badge.inreview{background:#F1E4CC;color:var(--gold-deep);border-color:#E1C793;}
 .badge.pendingstatus{background:#F3E3DF;color:var(--rust);border-color:#E3BEB3;}
+.badge.withdrawn{background:#ECEAE2;color:var(--ink-soft);border-color:var(--line);text-decoration:line-through;}
 .badge.activestatus{background:#E6ECDD;color:var(--green-deep);border-color:#CBDAB6;}
 
 .empty{padding:36px 0;color:var(--ink-soft);font-size:14px;text-align:left;border-bottom:1px solid var(--line);}
@@ -145,3 +146,14 @@ tr:last-child td{border-bottom:none;}
 /* Consolidated logo */
 .brand img.brand-logo{height:46px;width:auto;display:block;}
 @media (max-width:560px){.brand img.brand-logo{height:36px;}}
+
+/* Clickable numbers in the admin Reports table */
+.num-link{background:none;border:none;padding:0;font:inherit;color:var(--green-deep);font-weight:700;text-decoration:underline;cursor:pointer;}
+.num-link:hover{color:var(--gold-deep);}
+
+/* Missing / invalid form fields */
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--rust);background:#FBF1EE;}
+.field.invalid>label{color:var(--rust);}
+.field.invalid .radio-row,.field.invalid input[type=file]{outline:1px solid var(--rust);outline-offset:3px;border-radius:3px;}
+.agree-row.invalid{outline:1px solid var(--rust);outline-offset:4px;border-radius:3px;background:#FBF1EE;}
+.field.invalid::after{content:"Required";display:block;font-size:11.5px;color:var(--rust);margin-top:4px;}

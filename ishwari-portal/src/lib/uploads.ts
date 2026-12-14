@@ -1,23 +1,21 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from './firebase';
+import { supabase } from './supabase';
 
-// The free (Spark) Firebase plan has no Cloud Storage, so a student's photo and
-// Aadhaar copy are shrunk in the browser and stored as small JPEG data in
-// Firestore: one document per student per kind. Those documents are protected
-// by Firestore security rules (see firestore.rules): only the student and the
-// administrators can read them.
+// A student's photo and Aadhaar copy are shrunk in the browser and stored as small
+// JPEG files in the PRIVATE 'documents' bucket, inside the student's own folder:
+//   <user uuid>/photo.jpg   and   <user uuid>/aadhaar.jpg
+// Row Level Security (see 01_schema.sql) lets only that student and the
+// administrators read them. Pages show them through short-lived signed links.
 
-const PHOTO_COLLECTION = 'student_photos';
-const AADHAAR_COLLECTION = 'student_aadhaar';
+const BUCKET = 'documents';
 
 // Files picked from the phone/computer can be large; they are compressed
 // before saving, so the limits here are generous.
 const PICK_MAX_BYTES = 15 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-// A Firestore document must stay under 1 MiB. Keep each saved image well below.
-const PHOTO_TARGET_CHARS = 120_000; // about 90 KB image
-const AADHAAR_TARGET_CHARS = 600_000; // about 450 KB image
+// Size each saved image is shrunk to (the bucket limit is 2 MB).
+const PHOTO_TARGET_BYTES = 250_000;
+const AADHAAR_TARGET_BYTES = 1_000_000;
 
 /** Returns an error message, or null if the photo is acceptable. */
 export function validatePhoto(file: File): string | null {
@@ -58,8 +56,11 @@ async function loadBitmap(file: File): Promise<{ source: CanvasImageSource; widt
   }
 }
 
-/** Shrinks an image to a JPEG data URL no longer than targetChars. */
-async function compressImage(file: File, startMaxSide: number, targetChars: number): Promise<string> {
+const toBlob = (canvas: HTMLCanvasElement, quality: number) =>
+  new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+
+/** Shrinks an image to a JPEG no larger than targetBytes. */
+async function compressImage(file: File, startMaxSide: number, targetBytes: number): Promise<Blob> {
   const { source, width, height } = await loadBitmap(file);
   let maxSide = startMaxSide;
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -75,33 +76,33 @@ async function compressImage(file: File, startMaxSide: number, targetChars: numb
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(source, 0, 0, w, h);
     for (const quality of [0.85, 0.75, 0.65, 0.55]) {
-      const dataUrl = canvas.toDataURL('image/jpeg', quality);
-      if (dataUrl.length <= targetChars) return dataUrl;
+      const blob = await toBlob(canvas, quality);
+      if (blob && blob.size <= targetBytes) return blob;
     }
     maxSide = Math.round(maxSide * 0.8);
   }
   throw new Error('Image could not be made small enough');
 }
 
-/** Compresses and saves a student's photo or Aadhaar copy in Firestore.
- *  Returns a reference string (kept on the student record) that
- *  getStudentFileUrl() can later turn back into an image. */
+/** Compresses and uploads a student's photo or Aadhaar copy.
+ *  `uid` is the student's login ID (student.uid). Returns a reference string that
+ *  getStudentFileUrl() can turn back into an image. The "#version" suffix changes
+ *  whenever a file is replaced so the screen reloads it; only the part before
+ *  the "#" is the real storage path (and is what is saved in the database). */
 export async function uploadStudentFile(uid: string, kind: 'photo' | 'aadhaar', file: File): Promise<string> {
   const isPhoto = kind === 'photo';
-  const data = await compressImage(file, isPhoto ? 480 : 1600, isPhoto ? PHOTO_TARGET_CHARS : AADHAAR_TARGET_CHARS);
-  const collectionName = isPhoto ? PHOTO_COLLECTION : AADHAAR_COLLECTION;
-  await setDoc(doc(db, collectionName, uid), { data, updatedAt: new Date().toISOString() });
-  // The "#version" suffix changes whenever a photo is replaced, so the screen
-  // knows to reload it. getStudentFileUrl ignores the suffix.
-  return `${collectionName}/${uid}#${Date.now()}`;
+  const blob = await compressImage(file, isPhoto ? 600 : 1600, isPhoto ? PHOTO_TARGET_BYTES : AADHAAR_TARGET_BYTES);
+  const path = `${uid}/${kind}.jpg`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+  if (error) throw error;
+  return `${path}#${Date.now()}`;
 }
 
-/** Turns a stored reference into an image data URL. Name kept for compatibility. */
+/** Turns a stored reference into a temporary (1 hour) image link.
+ *  Name kept for compatibility with the pages. */
 export async function getStudentFileUrl(path: string): Promise<string> {
   const clean = path.split('#')[0];
-  const [collectionName, uid] = clean.split('/');
-  const snap = await getDoc(doc(db, collectionName, uid));
-  const data = snap.exists() ? (snap.data().data as string | undefined) : undefined;
-  if (!data) throw new Error('File not found');
-  return data;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(clean, 3600);
+  if (error || !data) throw new Error('File not found');
+  return data.signedUrl;
 }

@@ -10,7 +10,8 @@ export default function AdminReviewResults() {
   const { data } = usePortal();
   const sortedCourses = [...data.courses].sort((a, b) => parseDate(b.startDate).getTime() - parseDate(a.startDate).getTime());
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const activeId = selectedId || (sortedCourses[0] && sortedCourses[0].id) || null;
+  // No course is pre-selected: the administrator chooses one.
+  const activeId = selectedId || null;
   const roster = activeId ? data.enrollments.filter((e) => e.courseId === activeId) : [];
   const course = activeId ? data.courses.find((c) => c.id === activeId) : null;
 
@@ -44,21 +45,18 @@ export default function AdminReviewResults() {
         <div className="field">
           <label>Course</label>
           <select value={activeId || ''} onChange={(e) => setSelectedId(e.target.value)}>
-            {sortedCourses.length === 0 ? (
-              <option value="">No courses published yet</option>
-            ) : (
-              sortedCourses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))
-            )}
+            <option value="">{sortedCourses.length === 0 ? 'No courses published yet' : 'Select a course…'}</option>
+            {sortedCourses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
       {!activeId ? (
-        <Empty>Publish a course first to review results and certificates.</Empty>
+        <Empty>Select a course above to review its results and certificates.</Empty>
       ) : roster.length === 0 ? (
         <Empty>No students enrolled in {course?.name} yet.</Empty>
       ) : rows.length === 0 ? (

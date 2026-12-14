@@ -1,6 +1,6 @@
 import type { EmailSettings, Course, Student, Enrollment, Result } from '../types';
 
-const NOTIFY_FROM_EMAIL = 'breathingpointstudio@gmail.com';
+const NOTIFY_FROM_EMAIL = 'ishwariyogainstitute@gmail.com';
 
 let emailjsInited = false;
 

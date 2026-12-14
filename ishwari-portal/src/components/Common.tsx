@@ -9,6 +9,7 @@ export function StatusBadge({ status }: { status: CourseStatus }) {
 
 export function AdmissionBadge({ status }: { status: EnrollmentStatus }) {
   if (status === 'Active') return <span className="badge activestatus">Active</span>;
+  if (status === 'Withdrawn') return <span className="badge withdrawn">Withdrawn</span>;
   if (status === 'Pending') return <span className="badge pendingstatus">Pending</span>;
   return <span className="badge inreview">In Review</span>;
 }

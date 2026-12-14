@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import TopBar, { brandLogo } from '../components/TopBar';
-import { SectionLabel, Empty } from '../components/Common';
+import { SectionLabel, Empty, StatusBadge } from '../components/Common';
 import { usePortal } from '../lib/PortalContext';
 import { courseStatus, fmtDate, fmtMoney, parseDate } from '../lib/utils';
 
@@ -9,7 +9,7 @@ export default function Landing() {
   const { data } = usePortal();
 
   const allUpcoming = data.courses
-    .filter((c) => courseStatus(c) === 'upcoming')
+    .filter((c) => courseStatus(c) !== 'completed') // upcoming + ongoing
     .sort((a, b) => parseDate(a.startDate).getTime() - parseDate(b.startDate).getTime());
   const teaser = allUpcoming.slice(0, 4);
 
@@ -61,14 +61,16 @@ export default function Landing() {
           </div>
         </div>
 
-        <SectionLabel>UPCOMING COURSES</SectionLabel>
+        <SectionLabel>UPCOMING &amp; ONGOING COURSES</SectionLabel>
         {teaser.length === 0 ? (
           <Empty>No courses have been published yet. Check back soon, or log in as admin to publish the first one.</Empty>
         ) : (
           teaser.map((c) => (
             <div className="course-row" key={c.id}>
               <div>
-                <div className="course-name">{c.name}</div>
+                <div className="course-name">
+                  {c.name} <StatusBadge status={courseStatus(c)} />
+                </div>
                 {c.description && <div className="course-desc">{c.description}</div>}
               </div>
               <div style={{ textAlign: 'right' }}>
@@ -76,7 +78,7 @@ export default function Landing() {
                   {fmtMoney(c.fee)}
                 </div>
                 <div className="course-dates" style={{ marginTop: 6 }}>
-                  Starts {fmtDate(c.startDate)}
+                  {courseStatus(c) === 'ongoing' ? 'Started' : 'Starts'} {fmtDate(c.startDate)}
                 </div>
               </div>
             </div>

@@ -3,8 +3,10 @@ import TopBar from '../../components/TopBar';
 import { PortalFlash } from '../../components/Common';
 import AdminCourses from './AdminCourses';
 import AdminStudents from './AdminStudents';
+import AdminSearch from './AdminSearch';
 import AdminEnrollments from './AdminEnrollments';
 import AdminReports from './AdminReports';
+import AdminPayments from './AdminPayments';
 import AdminResults from './AdminResults';
 import AdminReviewResults from './AdminReviewResults';
 import AdminSettings from './AdminSettings';
@@ -26,9 +28,11 @@ export default function AdminShell() {
         <div className="nav">
           <div className="navlabel">ADMIN</div>
           <NavBtn to="/admin/courses">Courses</NavBtn>
+          <NavBtn to="/admin/search">Search</NavBtn>
           <NavBtn to="/admin/students">Registrations</NavBtn>
           <NavBtn to="/admin/enrollments">Enrollments &amp; status</NavBtn>
           <NavBtn to="/admin/reports">Reports</NavBtn>
+          <NavBtn to="/admin/payments">Payment Report</NavBtn>
           <NavBtn to="/admin/results">Update results &amp; certificates</NavBtn>
           <NavBtn to="/admin/review-results">Review Results</NavBtn>
           <NavBtn to="/admin/settings">Email settings</NavBtn>
@@ -39,9 +43,11 @@ export default function AdminShell() {
           <Routes>
             <Route index element={<Navigate to="/admin/courses" replace />} />
             <Route path="courses" element={<AdminCourses />} />
+            <Route path="search" element={<AdminSearch />} />
             <Route path="students" element={<AdminStudents />} />
             <Route path="enrollments" element={<AdminEnrollments />} />
             <Route path="reports" element={<AdminReports />} />
+            <Route path="payments" element={<AdminPayments />} />
             <Route path="results" element={<AdminResults />} />
             <Route path="review-results" element={<AdminReviewResults />} />
             <Route path="settings" element={<AdminSettings />} />

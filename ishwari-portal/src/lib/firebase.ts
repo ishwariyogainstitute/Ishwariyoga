@@ -8,7 +8,7 @@ import { getAuth } from 'firebase/auth';
 // This key is safe to ship in client code — Firestore/Storage security
 // rules (not this key) control who can read or write.
 const firebaseConfig = {
-  apiKey: 'AIzaSyDV_wUPGzzGLZWjPpyfD-sX7MzwbrBTQUM',
+  apiKey: 'XXXXSyDV_wUPGzzGLZWjPpyfD-sX7MzwbrBTQUM',
   authDomain: 'ishwari-institute-portal.firebaseapp.com',
   projectId: 'ishwari-institute-portal',
   storageBucket: 'ishwari-institute-portal.firebasestorage.app',

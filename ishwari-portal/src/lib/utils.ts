@@ -40,7 +40,16 @@ export function courseStatus(course: Course): CourseStatus {
 }
 
 export function nextId(prefix: string, list: { id: string }[]): string {
-  return prefix + String(list.length + 1).padStart(4, '0');
+  // Highest number already used, so an ID is never reused after something is
+  // deleted (counting the list length alone would hand out an existing ID).
+  let highest = list.length;
+  for (const item of list) {
+    if (item.id.startsWith(prefix)) {
+      const n = parseInt(item.id.slice(prefix.length), 10);
+      if (Number.isFinite(n) && n > highest) highest = n;
+    }
+  }
+  return prefix + String(highest + 1).padStart(4, '0');
 }
 
 /** Simple sequential ID generator kept identical to the original app.

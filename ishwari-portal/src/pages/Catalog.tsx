@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar';
-import { SectionLabel, Empty, Pagination } from '../components/Common';
+import { SectionLabel, Empty, Pagination, StatusBadge } from '../components/Common';
 import { usePortal } from '../lib/PortalContext';
 import { courseStatus, fmtDate, fmtMoney, parseDate } from '../lib/utils';
 
@@ -14,7 +14,7 @@ export default function Catalog() {
   const [category, setCategory] = useState('');
   const [page, setPage] = useState(1);
 
-  const all = data.courses.filter((c) => courseStatus(c) === 'upcoming');
+  const all = data.courses.filter((c) => courseStatus(c) !== 'completed');
   const categories = useMemo(() => [...new Set(all.map((c) => c.category).filter(Boolean))].sort(), [all]);
 
   const filtered = all
@@ -34,7 +34,7 @@ export default function Catalog() {
     <>
       <TopBar />
       <div className="wrap" style={{ paddingTop: 36 }}>
-        <SectionLabel>COURSE CATALOG</SectionLabel>
+        <SectionLabel>UPCOMING &amp; ONGOING COURSES</SectionLabel>
         <div className="row2">
           <div className="field">
             <input
@@ -69,7 +69,9 @@ export default function Catalog() {
           pageItems.map((c) => (
             <div className="course-row" key={c.id}>
               <div>
-                <div className="course-name">{c.name}</div>
+                <div className="course-name">
+                  {c.name} <StatusBadge status={courseStatus(c)} />
+                </div>
                 {c.category && <div className="course-dates">{c.category}</div>}
                 {c.description && <div className="course-desc">{c.description}</div>}
               </div>
@@ -78,7 +80,7 @@ export default function Catalog() {
                   {fmtMoney(c.fee)}
                 </div>
                 <div className="course-dates" style={{ marginTop: 6 }}>
-                  Starts {fmtDate(c.startDate)}
+                  {courseStatus(c) === 'ongoing' ? 'Started' : 'Starts'} {fmtDate(c.startDate)}
                 </div>
               </div>
             </div>

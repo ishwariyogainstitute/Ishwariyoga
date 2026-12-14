@@ -6,7 +6,9 @@ import Avatar from '../../components/Avatar';
 import { usePortal } from '../../lib/PortalContext';
 import StudentEnroll from './StudentEnroll';
 import StudentEnrollments from './StudentEnrollments';
+import StudentPayments from './StudentPayments';
 import StudentResults from './StudentResults';
+import StudentProfile from './StudentProfile';
 
 function NavBtn({ to, children }: { to: string; children: React.ReactNode }) {
   return (
@@ -53,9 +55,12 @@ export default function StudentShell() {
               onChange={onPhotoChosen}
             />
           </div>
+	  <NavBtn to="/portal/profile">My profile</NavBtn>
           <NavBtn to="/portal/enroll">Enroll in a course</NavBtn>
           <NavBtn to="/portal/enrollments">My enrollments</NavBtn>
+          <NavBtn to="/portal/payments">Payment details</NavBtn>
           <NavBtn to="/portal/results">Results &amp; certificates</NavBtn>
+          
         </div>
         <div className="main">
           <PortalFlash />
@@ -63,7 +68,9 @@ export default function StudentShell() {
             <Route index element={<Navigate to="/portal/enroll" replace />} />
             <Route path="enroll" element={<StudentEnroll />} />
             <Route path="enrollments" element={<StudentEnrollments />} />
+            <Route path="payments" element={<StudentPayments />} />
             <Route path="results" element={<StudentResults />} />
+            <Route path="profile" element={<StudentProfile />} />
           </Routes>
         </div>
       </div>

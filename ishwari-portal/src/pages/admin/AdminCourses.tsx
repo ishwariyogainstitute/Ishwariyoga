@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { SectionLabel, Empty, StatusBadge, Pagination, Modal } from '../../components/Common';
 import { usePortal } from '../../lib/PortalContext';
 import { courseStatus, fmtDate, fmtMoney, parseDate } from '../../lib/utils';
-import { addCourse, saveCourseEdit } from '../../lib/actions';
+import { addCourse, saveCourseEdit, deleteCourse, courseDeletionImpact, duplicateCourseEntries, removeDuplicateCourses } from '../../lib/actions';
+import CourseCleanup from './CourseCleanup';
 import type { Course } from '../../types';
 
 const PAGE_SIZE = 8;
@@ -18,6 +19,7 @@ export default function AdminCourses() {
   const [formError, setFormError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [cleanupOpen, setCleanupOpen] = useState(false);
   const [editing, setEditing] = useState<Course | null>(null);
   const [editForm, setEditForm] = useState(emptyForm());
   const [editError, setEditError] = useState<string | null>(null);
@@ -41,6 +43,30 @@ export default function AdminCourses() {
     setEditing(c);
     setEditForm({ name: c.name, description: c.description, startDate: c.startDate, endDate: c.endDate, category: c.category, fee: c.fee });
     setEditError(null);
+  }
+
+  async function removeCourse(c: Course) {
+    if (data.courses.filter((x) => x.id === c.id).length > 1) {
+      portal.flash('err', `"${c.name}" appears more than once with the same ID, so deleting it would also delete the others' shared enrollments. Click "Remove duplicate courses" first.`);
+      return;
+    }
+    const impact = courseDeletionImpact(portal.data, c.id);
+    let withEnrollments = false;
+    if (impact.enrollments === 0) {
+      if (!window.confirm(`Delete "${c.name}" (starts ${fmtDate(c.startDate)})? It will disappear from the catalog and the enroll list. This cannot be undone.`)) return;
+    } else {
+      const answer = window.prompt(
+        `"${c.name}" (starts ${fmtDate(c.startDate)}) has:\n` +
+          `  ${impact.enrollments} enrollment(s)\n  ${impact.payments} payment record(s)\n` +
+          `  ${impact.results} result(s)\n  ${impact.certificates} certificate(s)\n\n` +
+          'Deleting will permanently remove the course AND all of the above. Student accounts are kept.\n' +
+          'This cannot be undone.\n\nType DELETE to confirm:'
+      );
+      if (answer === null || answer.trim() !== 'DELETE') return;
+      withEnrollments = true;
+    }
+    const err = await deleteCourse(portal, c.id, withEnrollments);
+    if (err) portal.flash('err', err);
   }
 
   async function submitEdit() {
@@ -92,7 +118,26 @@ export default function AdminCourses() {
         <button className="btn gold" onClick={submitAdd}>Publish course</button>
       </div>
 
+      {duplicateCourseEntries(data.courses) > 0 && (
+        <div className="msg err">
+          {duplicateCourseEntries(data.courses)} duplicate course entr{duplicateCourseEntries(data.courses) === 1 ? 'y shares' : 'ies share'} an ID with another course. Their enrollments are shared, so deleting one would delete them all.{' '}
+          <button
+            className="btn small gold"
+            onClick={async () => {
+              const err = await removeDuplicateCourses(portal);
+              if (err) portal.flash('err', err);
+            }}
+          >
+            Remove duplicate courses
+          </button>{' '}
+          (keeps one copy of each — no enrollments are deleted)
+        </div>
+      )}
       <SectionLabel>ALL COURSES ({data.courses.length})</SectionLabel>
+      <div style={{ marginBottom: 10 }}>
+        <button className="btn small rust" onClick={() => setCleanupOpen(true)}>Delete completed &amp; ongoing courses…</button>
+      </div>
+      {cleanupOpen && <CourseCleanup onClose={() => setCleanupOpen(false)} />}
       <div className="field" style={{ maxWidth: 320 }}>
         <input
           placeholder="Search by name or category"
@@ -123,7 +168,10 @@ export default function AdminCourses() {
                     <td>{fmtDate(c.endDate)}</td>
                     <td><StatusBadge status={courseStatus(c)} /></td>
                     <td>{count}</td>
-                    <td><button className="btn small secondary" onClick={() => openEdit(c)}>Edit</button></td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <button className="btn small secondary" onClick={() => openEdit(c)}>Edit</button>{' '}
+                      <button className="btn small rust" onClick={() => removeCourse(c)}>Delete</button>
+                    </td>
                   </tr>
                 );
               })}

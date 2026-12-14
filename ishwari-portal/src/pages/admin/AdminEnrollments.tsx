@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { SectionLabel, Empty, AdmissionBadge } from '../../components/Common';
 import { usePortal } from '../../lib/PortalContext';
+import RemoveEnrollmentModal from '../../components/RemoveEnrollmentModal';
 import { fmtDate, fmtMoney } from '../../lib/utils';
 import { courseById, studentById, setEnrollmentStatus, saveEnrollmentNote } from '../../lib/actions';
 
 export default function AdminEnrollments() {
   const portal = usePortal();
   const { data } = portal;
-  const sorted = [...data.enrollments].sort((a, b) => b.enrolledAt.localeCompare(a.enrolledAt));
+  const [courseFilter, setCourseFilter] = useState<string>('all');
+  const sorted = [...data.enrollments]
+    .filter((e) => courseFilter === 'all' || e.courseId === courseFilter)
+    .sort((a, b) => b.enrolledAt.localeCompare(a.enrolledAt));
+  const selectedCourse = courseFilter === 'all' ? null : courseById(data.courses, courseFilter);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
 
   function noteFor(enrollmentId: string, saved: string) {
@@ -27,9 +33,27 @@ export default function AdminEnrollments() {
 
   return (
     <>
-      <SectionLabel>ALL ENROLLMENTS ({data.enrollments.length})</SectionLabel>
+      <SectionLabel>
+        {selectedCourse ? `ENROLLED IN ${selectedCourse.name.toUpperCase()}` : 'ALL ENROLLMENTS'} ({sorted.length})
+      </SectionLabel>
+      <div style={{ marginBottom: 14, maxWidth: 520 }}>
+        <label htmlFor="enrollment-course-filter" style={{ display: 'block', marginBottom: 4 }}>Course</label>
+        <select
+          id="enrollment-course-filter"
+          value={courseFilter}
+          onChange={(ev) => setCourseFilter(ev.target.value)}
+          style={{ width: '100%' }}
+        >
+          <option value="all">All courses ({data.enrollments.length})</option>
+          {data.courses.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({data.enrollments.filter((e) => e.courseId === c.id).length})
+            </option>
+          ))}
+        </select>
+      </div>
       {sorted.length === 0 ? (
-        <Empty>No enrollments yet.</Empty>
+        <Empty>{selectedCourse ? 'No students have enrolled in this course yet.' : 'No enrollments yet.'}</Empty>
       ) : (
         <table>
           <tbody>
@@ -64,7 +88,7 @@ export default function AdminEnrollments() {
                     />
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    {e.status !== 'Active' && (
+                    {e.status !== 'Withdrawn' && e.status !== 'Active' && (
                       <button
                         className="btn small green"
                         disabled={!canActivate}
@@ -74,11 +98,19 @@ export default function AdminEnrollments() {
                         Mark Active
                       </button>
                     )}{' '}
-                    {e.status !== 'Pending' && (
+                    {e.status !== 'Withdrawn' && e.status !== 'Pending' && (
                       <button className="btn small secondary" onClick={() => setEnrollmentStatus(portal, e.id, 'Pending')}>
                         Mark Pending
                       </button>
                     )}
+                    {e.status === 'Withdrawn' && (
+                      <button className="btn small secondary" onClick={() => setEnrollmentStatus(portal, e.id, 'Pending')}>
+                        Reinstate
+                      </button>
+                    )}{' '}
+                    <button className="btn small rust" onClick={() => setRemovingId(e.id)}>
+                      {e.status === 'Withdrawn' ? 'Delete' : 'Withdraw / Delete'}
+                    </button>
                   </td>
                 </tr>
               );
@@ -91,6 +123,7 @@ export default function AdminEnrollments() {
         click away from the field, and is stored permanently against the enrollment as a record of what was checked. The student
         is emailed automatically when their status changes.
       </div>
+      {removingId && <RemoveEnrollmentModal enrollmentId={removingId} onClose={() => setRemovingId(null)} />}
     </>
   );
 }
