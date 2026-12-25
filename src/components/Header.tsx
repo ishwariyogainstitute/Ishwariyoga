@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage }) =
           ) : (
             <div className="mb-3 space-y-2.5 rounded-2xl border border-[#687454]/20 bg-[#edf2e6] p-3">
               <div className="flex items-center justify-between">
-                <span className="font-sans text-xs font-bold text-[#50362a]">Sadhaka: {currentStudent.name}</span>
+                <span className="font-sans text-xs font-bold text-[#50362a]"> </span>
                 <button type="button" onClick={() => { setIsOpen(false); logoutStudent(); }} className="flex items-center gap-1 rounded-full border border-[#687454]/25 px-2 py-1 font-sans text-[10px] uppercase tracking-[0.12em] text-[#50362a] transition-all hover:bg-[#f5eadb]">
                   <LogOut size={12} />
                   <span>Exit</span>
