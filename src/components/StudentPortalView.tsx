@@ -213,7 +213,7 @@ Shweta Vaikunthe (M.A. Yogashastra, YCB Level 4 & 7 Master)
               className="w-full py-2.5 bg-warm-beige/40 hover:bg-warm-beige border border-biscuit/40 text-espresso rounded-xl text-xs font-sans font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Sparkles size={15} className="text-olive-green" />
-              <span>Explore Demo Student Profile (Priya Sharma)</span>
+              <span>Explore Demo Student Profile </span>
             </button>
           </div>
         </div>
