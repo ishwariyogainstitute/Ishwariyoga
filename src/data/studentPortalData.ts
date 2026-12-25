@@ -199,10 +199,10 @@ export const initialCourseMaterials: CourseMaterial[] = [
 
 export const demoInitialStudent: StudentAccount = {
   id: 'stud-user-001',
-  name: 'Priya Sharma',
-  email: 'priya.sharma@gurukul.in',
-  password: 'yoga123password',
-  phone: '+91 98230 45678',
+  name: '',
+  email: '',
+  password: '',
+  phone: '',
   city: 'Pune',
   state: 'Maharashtra',
   country: 'India',
