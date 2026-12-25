@@ -757,7 +757,7 @@ export const AdminView: React.FC = () => {
                       value={studName}
                       onChange={(e) => setStudName(e.target.value)}
                       className="w-full px-3 py-2 border border-biscuit/30 rounded bg-primary-white"
-                      placeholder="e.g. Priyadarshini Joshi"
+                      placeholder=""
                     />
                   </div>
                   <div>
