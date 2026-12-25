@@ -181,7 +181,7 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({
                 Instant Demo Access
               </span>
               <p className="text-xs font-sans text-espresso/80">
-                Log in as <strong>Priya Sharma</strong> (Enrolled Sadhaka with lectures, course materials & certificate)
+                Log in as <strong></strong> (Enrolled Sadhaka with lectures, course materials & certificate)
               </p>
             </div>
             <button
@@ -234,7 +234,7 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="e.g. priya.sharma@gurukul.in"
+                  placeholder=""
                   className="w-full pl-9 pr-3 py-2 bg-primary-white border border-biscuit/40 rounded-lg text-sm font-sans text-espresso focus:outline-none focus:border-olive-green"
                 />
               </div>
