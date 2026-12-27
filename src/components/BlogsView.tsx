@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { useYoga } from '../context/YogaContext';
 import { Search, Clock, Calendar, ArrowRight } from 'lucide-react';
 import { PeepalLeaf } from './BotanicalAssets';
+import { usePortalBlogs } from './usePortalBlogs';
 
 interface BlogsViewProps {
   onNavigateDetail: (view: [string, string]) => void;
 }
 
 export const BlogsView: React.FC<BlogsViewProps> = ({ onNavigateDetail }) => {
-  const { blogs } = useYoga();
+  const { blogs: siteBlogs } = useYoga();
+  const { portalBlogs } = usePortalBlogs();
+  const blogs = [...portalBlogs, ...siteBlogs];
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
@@ -101,12 +104,18 @@ export const BlogsView: React.FC<BlogsViewProps> = ({ onNavigateDetail }) => {
               >
                 {/* Blog Image */}
                 <div className="aspect-[16/9] bg-warm-beige/10 overflow-hidden relative border-b border-biscuit/10">
-                  <img
-                    src={blog.image}
-                    alt={blog.title}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter sepia-[0.1] contrast-[0.98] transition-transform duration-700 group-hover:scale-102"
-                  />
+                  {blog.image ? (
+                    <img
+                      src={blog.image}
+                      alt={blog.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover filter sepia-[0.1] contrast-[0.98] transition-transform duration-700 group-hover:scale-102"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center opacity-20">
+                      <PeepalLeaf size={90} />
+                    </div>
+                  )}
                   <div className="absolute top-4 left-4 bg-primary-white/95 px-3 py-1 rounded-full border border-biscuit/30 shadow-sm">
                     <span className="text-[9px] font-sans font-semibold tracking-wider text-espresso uppercase">
                       {blog.category}

@@ -2,6 +2,7 @@ import React from 'react';
 import { useYoga } from '../context/YogaContext';
 import { ArrowLeft, Calendar, Clock, User, Share2 } from 'lucide-react';
 import { PeepalLeaf } from './BotanicalAssets';
+import { usePortalBlogs } from './usePortalBlogs';
 
 interface BlogDetailViewProps {
   blogId: string;
@@ -9,8 +10,14 @@ interface BlogDetailViewProps {
 }
 
 export const BlogDetailView: React.FC<BlogDetailViewProps> = ({ blogId, onBack }) => {
-  const { blogs } = useYoga();
+  const { blogs: siteBlogs } = useYoga();
+  const { portalBlogs, loading } = usePortalBlogs();
+  const blogs = [...portalBlogs, ...siteBlogs];
   const blog = blogs.find(b => b.id === blogId);
+
+  if (!blog && loading) {
+    return <div className="text-center py-20 px-4 text-sm text-espresso/60">Loading article…</div>;
+  }
 
   if (!blog) {
     return (
@@ -162,15 +169,17 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({ blogId, onBack }
           </div>
         </div>
 
-        {/* Big Editorial Header Image */}
-        <div className="aspect-[21/9] rounded-xl overflow-hidden border border-biscuit/30 bg-warm-beige/10 shadow-xs">
-          <img
-            src={blog.image}
-            alt={blog.title}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover filter sepia-[0.1] contrast-[0.98]"
-          />
-        </div>
+        {/* Big Editorial Header Image (portal blogs have none) */}
+        {blog.image && (
+          <div className="aspect-[21/9] rounded-xl overflow-hidden border border-biscuit/30 bg-warm-beige/10 shadow-xs">
+            <img
+              src={blog.image}
+              alt={blog.title}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover filter sepia-[0.1] contrast-[0.98]"
+            />
+          </div>
+        )}
 
         {/* Lead Summary Callout */}
         <div className="p-6 border-y border-biscuit/30 font-serif text-base italic text-espresso/85 leading-relaxed bg-[#F3EBDD]/20 rounded text-center">
